@@ -1,0 +1,8 @@
+node_modules/
+frontend/node_modules/
+.venv/
+release/
+backend/dist/
+backend/build/
+frontend/dist/
+*.spec

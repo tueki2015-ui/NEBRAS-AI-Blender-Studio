@@ -1,0 +1,10 @@
+schema_version = "1.0.0"
+id = "jarvis_blender_bridge"
+version = "2.1.0"
+name = "JARVIS Blender Bridge"
+tagline = "Connect Blender to the local JARVIS desktop assistant"
+maintainer = "ClickLytics / JARVIS"
+type = "add-on"
+blender_version_min = "5.3.0"
+license = ["SPDX:GPL-3.0-or-later"]
+permissions = { network = "Connects to the local JARVIS bridge only", files = "Reads its local token and saves project files" }

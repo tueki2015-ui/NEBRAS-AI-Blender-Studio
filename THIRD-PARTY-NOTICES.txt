@@ -1,0 +1,21 @@
+J.A.R.V.I.S. 2.0 - Third-Party Notices
+
+The project references the following third-party software. Versions are pinned in package manifests and requirements files. Verify the exact license texts for the release artifacts and include any required notices when redistributing binaries.
+
+- Electron: MIT License. https://github.com/electron/electron
+- Electron Builder: MIT License. https://github.com/electron-userland/electron-builder
+- React and React DOM: MIT License. https://github.com/facebook/react
+- Vite: MIT License. https://github.com/vitejs/vite
+- TypeScript: Apache License 2.0. https://github.com/microsoft/TypeScript
+- Lucide React: ISC License. https://github.com/lucide-icons/lucide
+- FastAPI: MIT License. https://github.com/fastapi/fastapi
+- Uvicorn: BSD 3-Clause License. https://github.com/encode/uvicorn
+- HTTPX: BSD 3-Clause License. https://github.com/encode/httpx
+- Pydantic: MIT License. https://github.com/pydantic/pydantic
+- psutil: BSD 3-Clause License. https://github.com/giampaolo/psutil
+- PyInstaller: GPL License with a special exception for distributing applications built with PyInstaller. Review its bundled license and exception for the exact release.
+- Ollama: separate software distribution; see https://github.com/ollama/ollama and its license.
+- Qwen model weights: not bundled. Review the selected model release and model card license before redistribution.
+- Blender: not bundled. Blender is distributed separately; review the Blender license and add-on API terms at https://www.blender.org/about/license/.
+
+No proprietary font files, Blender executable, AI model weights, speech model weights or voice assets are included in this source archive.
