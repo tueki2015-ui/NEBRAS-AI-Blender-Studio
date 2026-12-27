@@ -1,5 +1,5 @@
 schema_version = "1.0.0"
-id = "jarvis_blender_bridge"
+id = "nebras_blender_bridge"
 version = "2.1.0"
 name = "JARVIS Blender Bridge"
 tagline = "Connect Blender to the local JARVIS desktop assistant"

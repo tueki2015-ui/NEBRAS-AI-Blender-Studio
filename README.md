@@ -77,7 +77,7 @@ The add-on can be viewed in Blender under **View3D > Sidebar > JARVIS**.
 
 ## Build the Windows installer
 
-Run `Build-JARVIS.cmd` from a Windows x64 developer machine. It builds the Python backend with PyInstaller, builds the frontend and packages the Electron application with NSIS. The expected output is `release/JARVIS-Setup.exe`.
+Run `Build-NEBRAS.cmd` from a Windows x64 developer machine. It builds the Python backend with PyInstaller, builds the frontend and packages the Electron application with NSIS. The expected output is `release/JARVIS-Setup.exe`.
 
 The current execution environment cannot validate the generated installer on a clean Windows machine; do not publish a release until the acceptance checklist in `docs/RELEASE-CHECKLIST.md` has been completed.
 
@@ -93,9 +93,9 @@ The current execution environment cannot validate the generated installer on a c
 
 - `frontend/` - React + TypeScript UI.
 - `electron/` - secure Electron main/preload processes.
-- `backend/jarvis/` - FastAPI, Ollama, telemetry, memory, Blender services.
+- `backend/nebras/` - FastAPI, Ollama, telemetry, memory, Blender services.
 - `resources/blender_addon/` - Blender 5.3.0+ legacy add-on used by automatic installation.
 - `resources/blender_extension/` - Blender 5.3.0+ Extension package source for manual Install from Disk.
 - `.github/workflows/build-windows.yml` - Windows x64 CI build.
-- `Build-JARVIS.cmd` - one-command developer build.
+- `Build-NEBRAS.cmd` - one-command developer build.
 - `docs/` - developer notes and release checklist.

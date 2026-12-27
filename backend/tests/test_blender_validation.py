@@ -1,5 +1,5 @@
 import pytest
-from jarvis.services.blender import (
+from nebras.services.blender import (
     validate_recipe, simple_recipe_from_prompt, ensure_project_saved,
     parse_blender_version, MIN_BLENDER_VERSION,
 )
@@ -78,7 +78,7 @@ def test_legacy_addon_declares_blender_53_minimum():
     import ast
     from pathlib import Path
 
-    addon_path = Path(__file__).resolve().parents[2] / "resources" / "blender_addon" / "jarvis_blender_bridge.py"
+    addon_path = Path(__file__).resolve().parents[2] / "resources" / "blender_addon" / "nebras_blender_bridge.py"
     module = ast.parse(addon_path.read_text(encoding="utf-8"))
     assignment = next(node for node in module.body if isinstance(node, ast.Assign) and any(
         isinstance(target, ast.Name) and target.id == "bl_info" for target in node.targets
@@ -94,4 +94,4 @@ def test_extension_manifest_declares_blender_53_minimum():
     manifest_path = Path(__file__).resolve().parents[2] / "resources" / "blender_extension" / "blender_manifest.toml"
     manifest = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["blender_version_min"] == "5.3.0"
-    assert manifest["id"] == "jarvis_blender_bridge"
+    assert manifest["id"] == "nebras_blender_bridge"

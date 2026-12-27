@@ -1,5 +1,5 @@
 {
-  "name": "jarvis-clicklytics-desktop",
+  "name": "nebras-clicklytics-desktop",
   "version": "2.0.0",
   "private": true,
   "description": "Local-first NEBRAS | نبراس desktop assistant with Blender scene generation",
@@ -28,8 +28,8 @@
     ],
     "extraResources": [
       {
-        "from": "backend/dist/jarvis-backend.exe",
-        "to": "backend/jarvis-backend.exe"
+        "from": "backend/dist/nebras-backend.exe",
+        "to": "backend/nebras-backend.exe"
       }
     ],
     "win": {

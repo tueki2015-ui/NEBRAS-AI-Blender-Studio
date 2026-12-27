@@ -1,4 +1,4 @@
-name: Build JARVIS for Windows
+name: Build NEBRAS for Windows
 
 on:
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
         working-directory: backend
         shell: cmd
         run: >-
-          pyinstaller --noconfirm --clean --onefile --noconsole --name jarvis-backend --hidden-import jarvis.main
+          pyinstaller --noconfirm --clean --onefile --noconsole --name nebras-backend --hidden-import nebras.main
           --distpath dist --workpath build --collect-all fastapi --collect-all uvicorn
           --collect-all httpx --collect-all psutil
           --add-data "..\resources\blender_addon;resources\blender_addon" entry.py
@@ -63,7 +63,7 @@ jobs:
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: JARVIS-Windows-x64
+          name: NEBRAS-Windows-x64
           path: |
             release/NEBRAS-Setup.exe
             release/SHA256SUMS.txt

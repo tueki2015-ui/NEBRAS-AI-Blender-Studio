@@ -1,6 +1,6 @@
 # Windows Installer Source
 
-The Windows installer is produced with Electron Builder + NSIS. Its product metadata and NSIS options live in the root `package.json`; the reproducible build entry point is `Build-JARVIS.cmd`.
+The Windows installer is produced with Electron Builder + NSIS. Its product metadata and NSIS options live in the root `package.json`; the reproducible build entry point is `Build-NEBRAS.cmd`.
 
 ## Build outputs
 
@@ -13,7 +13,7 @@ The Windows installer is produced with Electron Builder + NSIS. Its product meta
 
 ## Build sequence
 
-1. Build backend sidecar `backend/dist/jarvis-backend.exe` with PyInstaller.
+1. Build backend sidecar `backend/dist/nebras-backend.exe` with PyInstaller.
 2. Build the React frontend into `frontend/dist`.
 3. Run Electron Builder with target `nsis --x64`.
 4. Test install, launch, upgrade, uninstall and data preservation on a clean Windows machine.

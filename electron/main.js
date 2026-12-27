@@ -11,7 +11,7 @@ function startBackend() {
   if (backendProcess && !backendProcess.killed) return;
   const env = { ...process.env, JARVIS_API_PORT: '8766' };
   if (app.isPackaged) {
-    const exe = path.join(process.resourcesPath, 'backend', 'jarvis-backend.exe');
+    const exe = path.join(process.resourcesPath, 'backend', 'nebras-backend.exe');
     if (!fs.existsSync(exe)) throw new Error(`JARVIS backend runtime is missing: ${exe}`);
     backendProcess = spawn(exe, [], { env, windowsHide: true, stdio: 'ignore' });
   } else {
@@ -84,13 +84,13 @@ app.whenReady().then(async () => {
     createWindow();
     if (!ready) {
       mainWindow?.webContents.once('did-finish-load', () => {
-        mainWindow?.webContents.executeJavaScript("window.dispatchEvent(new CustomEvent('jarvis-backend-error'))");
+        mainWindow?.webContents.executeJavaScript("window.dispatchEvent(new CustomEvent('nebras-backend-error'))");
       });
     }
   } catch (error) {
     createWindow();
     mainWindow?.webContents.once('did-finish-load', () => {
-      mainWindow?.webContents.executeJavaScript(`window.dispatchEvent(new CustomEvent('jarvis-backend-error', {detail: ${JSON.stringify(String(error))}}))`);
+      mainWindow?.webContents.executeJavaScript(`window.dispatchEvent(new CustomEvent('nebras-backend-error', {detail: ${JSON.stringify(String(error))}}))`);
     });
   }
 });

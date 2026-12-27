@@ -35,7 +35,7 @@ if errorlevel 1 exit /b 1
 
 echo [1/5] Packaging standalone backend...
 pushd backend
-pyinstaller --noconfirm --clean --onefile --noconsole --name jarvis-backend --distpath dist --workpath build --hidden-import jarvis.main --collect-all fastapi --collect-all uvicorn --collect-all httpx --collect-all psutil --collect-all pydantic --add-data "..\resources\blender_addon;resources\blender_addon" entry.py
+pyinstaller --noconfirm --clean --onefile --noconsole --name nebras-backend --distpath dist --workpath build --hidden-import nebras.main --collect-all fastapi --collect-all uvicorn --collect-all httpx --collect-all psutil --collect-all pydantic --add-data "..\resources\blender_addon;resources\blender_addon" entry.py
 if errorlevel 1 (popd & exit /b 1)
 popd
 

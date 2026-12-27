@@ -35,8 +35,8 @@ def parse_blender_version(output: str) -> tuple[int, int, int]:
 def _addon_source() -> Path:
     candidates = [
         Path(os.environ.get("JARVIS_ADDON_PATH", "")),
-        Path(__file__).resolve().parents[3] / "resources" / "blender_addon" / "jarvis_blender_bridge.py",
-        Path(getattr(__import__("sys"), "_MEIPASS", "")) / "resources" / "blender_addon" / "jarvis_blender_bridge.py",
+        Path(__file__).resolve().parents[3] / "resources" / "blender_addon" / "nebras_blender_bridge.py",
+        Path(getattr(__import__("sys"), "_MEIPASS", "")) / "resources" / "blender_addon" / "nebras_blender_bridge.py",
     ]
     for path in candidates:
         if str(path) not in ("", ".") and path.is_file():
@@ -87,9 +87,9 @@ def install_addon() -> dict[str, Any]:
     else:
         addon_dir = Path.home() / ".config" / "blender" / version_dir / "scripts" / "addons"
     addon_dir.mkdir(parents=True, exist_ok=True)
-    target = addon_dir / "jarvis_blender_bridge.py"
+    target = addon_dir / "nebras_blender_bridge.py"
     shutil.copy2(addon_src, target)
-    setup_script = f'''import bpy, sys\nfrom pathlib import Path\np = {str(addon_dir)!r}\nif p not in sys.path: sys.path.append(p)\ntry:\n    bpy.ops.preferences.addon_enable(module="jarvis_blender_bridge")\n    bpy.ops.wm.save_userpref()\n    print("JARVIS_BRIDGE_ENABLED")\nexcept Exception as exc:\n    print("JARVIS_BRIDGE_ERROR:" + str(exc))\n    raise\n'''
+    setup_script = f'''import bpy, sys\nfrom pathlib import Path\np = {str(addon_dir)!r}\nif p not in sys.path: sys.path.append(p)\ntry:\n    bpy.ops.preferences.addon_enable(module="nebras_blender_bridge")\n    bpy.ops.wm.save_userpref()\n    print("JARVIS_BRIDGE_ENABLED")\nexcept Exception as exc:\n    print("JARVIS_BRIDGE_ERROR:" + str(exc))\n    raise\n'''
     with tempfile.NamedTemporaryFile("w", suffix=".py", encoding="utf-8", delete=False) as handle:
         handle.write(setup_script)
         setup_path = handle.name

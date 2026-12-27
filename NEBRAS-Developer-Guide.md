@@ -37,7 +37,7 @@ The supported minimum is Blender 5.3.0; the primary target environment is Blende
 6. The add-on's HTTP thread queues the job. A Blender timer executes `bpy` operations on Blender's main thread.
 7. The bridge returns a structured result, including save paths when requested.
 
-No arbitrary Python source is transported or evaluated. Add new scene capabilities by adding a small operation with explicit schema validation in `backend/jarvis/services/blender.py` and a matching implementation in `resources/blender_addon/jarvis_blender_bridge.py`.
+No arbitrary Python source is transported or evaluated. Add new scene capabilities by adding a small operation with explicit schema validation in `backend/nebras/services/blender.py` and a matching implementation in `resources/blender_addon/nebras_blender_bridge.py`.
 
 ## Local API
 
@@ -71,7 +71,7 @@ SQLite lives under `%LOCALAPPDATA%/JARVIS/database/jarvis.sqlite3`. Memory and a
 
 ## Build details
 
-`Build-JARVIS.cmd` runs PyInstaller for `backend/entry.py`, then Vite, then Electron Builder NSIS. GitHub Actions uses Windows x64, Python 3.11 and Node 24. Keep dependency versions pinned and refresh the workflow after dependency compatibility testing.
+`Build-NEBRAS.cmd` runs PyInstaller for `backend/entry.py`, then Vite, then Electron Builder NSIS. GitHub Actions uses Windows x64, Python 3.11 and Node 24. Keep dependency versions pinned and refresh the workflow after dependency compatibility testing.
 
 ## Current extension points
 
