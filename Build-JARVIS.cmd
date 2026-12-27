@@ -54,13 +54,13 @@ npx electron-builder --win nsis --x64
 if errorlevel 1 exit /b 1
 
 echo [5/5] Verifying release artifact...
-if not exist release\JARVIS-Setup.exe (
+if not exist release\NEBRAS-Setup.exe (
   echo ERROR: Installer output was not found.
   exit /b 1
 )
-certutil -hashfile release\JARVIS-Setup.exe SHA256
+certutil -hashfile release\NEBRAS-Setup.exe SHA256
 
 echo.
-echo BUILD COMPLETE: release\JARVIS-Setup.exe
+echo BUILD COMPLETE: release\NEBRAS-Setup.exe
 echo Note: test the installer on a clean Windows 10/11 x64 machine before public release.
 exit /b 0

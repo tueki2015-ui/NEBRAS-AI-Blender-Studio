@@ -28,7 +28,7 @@ def _token_path():
         root = os.environ.get("LOCALAPPDATA", os.path.expanduser("~/AppData/Local"))
     else:
         root = os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share"))
-    return os.path.join(root, "JARVIS", "config", "blender.token")
+    return os.path.join(root, "NEBRAS", "config", "blender.token")
 
 
 def _token():

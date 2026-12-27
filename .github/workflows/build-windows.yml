@@ -36,7 +36,7 @@ jobs:
         working-directory: backend
         shell: cmd
         run: >-
-          pyinstaller --noconfirm --clean --onefile --noconsole --name jarvis-backend
+          pyinstaller --noconfirm --clean --onefile --noconsole --name jarvis-backend --hidden-import jarvis.main
           --distpath dist --workpath build --collect-all fastapi --collect-all uvicorn
           --collect-all httpx --collect-all psutil
           --add-data "..\resources\blender_addon;resources\blender_addon" entry.py
@@ -56,7 +56,7 @@ jobs:
       - name: Generate SHA-256
         shell: pwsh
         run: |
-          $file = Get-Item "release/JARVIS-Setup.exe"
+          $file = Get-Item "release/NEBRAS-Setup.exe"
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "$hash  $($file.Name)" | Out-File -Encoding ascii "release/SHA256SUMS.txt"
 
@@ -65,7 +65,7 @@ jobs:
         with:
           name: JARVIS-Windows-x64
           path: |
-            release/JARVIS-Setup.exe
+            release/NEBRAS-Setup.exe
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
