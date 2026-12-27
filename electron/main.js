@@ -9,16 +9,16 @@ const API_HEALTH = 'http://127.0.0.1:8766/api/health';
 
 function startBackend() {
   if (backendProcess && !backendProcess.killed) return;
-  const env = { ...process.env, JARVIS_API_PORT: '8766' };
+  const env = { ...process.env, NEBRAS_API_PORT: '8766' };
   if (app.isPackaged) {
     const exe = path.join(process.resourcesPath, 'backend', 'nebras-backend.exe');
-    if (!fs.existsSync(exe)) throw new Error(`JARVIS backend runtime is missing: ${exe}`);
+    if (!fs.existsSync(exe)) throw new Error(`NEBRAS backend runtime is missing: ${exe}`);
     backendProcess = spawn(exe, [], { env, windowsHide: true, stdio: 'ignore' });
   } else {
     const root = path.resolve(__dirname, '..');
     const backendDir = path.join(root, 'backend');
     env.PYTHONPATH = backendDir + (env.PYTHONPATH ? path.delimiter + env.PYTHONPATH : '');
-    const python = process.env.JARVIS_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+    const python = process.env.NEBRAS_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
     backendProcess = spawn(python, ['entry.py'], { cwd: backendDir, env, windowsHide: true, stdio: 'ignore' });
   }
   backendProcess.on('exit', () => { backendProcess = null; });
@@ -77,7 +77,7 @@ ipcMain.handle('app:open-external', async (_event, url) => {
 });
 
 app.whenReady().then(async () => {
-  app.setAppUserModelId('com.clicklytics.jarvis');
+  app.setAppUserModelId('com.clicklytics.nebras');
   try {
     startBackend();
     const ready = await waitForBackend();

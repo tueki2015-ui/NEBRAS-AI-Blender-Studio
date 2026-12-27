@@ -144,7 +144,7 @@ export default function App() {
           <button className={page === 'memory' ? 'active' : ''} onClick={() => setPage('memory')}><Database size={15}/> {t.memory}</button>
           <button className={page === 'activity' ? 'active' : ''} onClick={() => setPage('activity')}><Activity size={15}/> {t.activity}</button>
         </nav>
-        <div className="top-actions"><button className="outline-btn" onClick={toggleLang}>{isAr?"English":"عربي"}</button><div className="top-status"><span className={`status-dot ${aiOnline ? 'on' : 'off'}`}></span>{aiOnline ? t.aiOn : t.aiOff}<button className="icon-btn" title="Refresh status" onClick={() => void refreshCore()}><RefreshCw size={16}/></button></div><div className="window-controls"><button title="Minimize" onClick={() => void window.jarvisDesktop?.minimize()}>−</button><button title="Maximize" onClick={() => void window.jarvisDesktop?.toggleMaximize()}>□</button><button title="Close" onClick={() => void window.jarvisDesktop?.close()}>×</button></div></div>
+        <div className="top-actions"><button className="outline-btn" onClick={toggleLang}>{isAr?"English":"عربي"}</button><div className="top-status"><span className={`status-dot ${aiOnline ? 'on' : 'off'}`}></span>{aiOnline ? t.aiOn : t.aiOff}<button className="icon-btn" title="Refresh status" onClick={() => void refreshCore()}><RefreshCw size={16}/></button></div><div className="window-controls"><button title="Minimize" onClick={() => void window.nebrasDesktop?.minimize()}>−</button><button title="Maximize" onClick={() => void window.nebrasDesktop?.toggleMaximize()}>□</button><button title="Close" onClick={() => void window.nebrasDesktop?.close()}>×</button></div></div>
       </header>
 
       <main className="workspace">

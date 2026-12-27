@@ -1,7 +1,7 @@
 export {};
 declare global {
   interface Window {
-    jarvisDesktop?: {
+    nebrasDesktop?: {
       minimize: () => Promise<void>;
       toggleMaximize: () => Promise<boolean>;
       close: () => Promise<void>;

@@ -34,7 +34,7 @@ def parse_blender_version(output: str) -> tuple[int, int, int]:
 
 def _addon_source() -> Path:
     candidates = [
-        Path(os.environ.get("JARVIS_ADDON_PATH", "")),
+        Path(os.environ.get("NEBRAS_ADDON_PATH", "")),
         Path(__file__).resolve().parents[3] / "resources" / "blender_addon" / "nebras_blender_bridge.py",
         Path(getattr(__import__("sys"), "_MEIPASS", "")) / "resources" / "blender_addon" / "nebras_blender_bridge.py",
     ]
@@ -45,7 +45,7 @@ def _addon_source() -> Path:
 
 
 def discover_blender() -> str | None:
-    env_path = os.getenv("JARVIS_BLENDER_PATH")
+    env_path = os.getenv("NEBRAS_BLENDER_PATH")
     if env_path and Path(env_path).is_file():
         return str(Path(env_path))
     found = shutil.which("blender")
@@ -77,7 +77,7 @@ def install_addon() -> dict[str, Any]:
     version_tuple = parse_blender_version("Blender " + version)
     if version_tuple < MIN_BLENDER_VERSION:
         required = ".".join(str(part) for part in MIN_BLENDER_VERSION)
-        raise RuntimeError(f"JARVIS Blender Studio requires Blender {required} or newer. Found Blender {version}.")
+        raise RuntimeError(f"NEBRAS Blender Studio requires Blender {required} or newer. Found Blender {version}.")
     # Blender stores user scripts by major.minor, even when the installed app has a patch version.
     version_dir = f"{version_tuple[0]}.{version_tuple[1]}"
     addon_src = _addon_source()
@@ -89,7 +89,7 @@ def install_addon() -> dict[str, Any]:
     addon_dir.mkdir(parents=True, exist_ok=True)
     target = addon_dir / "nebras_blender_bridge.py"
     shutil.copy2(addon_src, target)
-    setup_script = f'''import bpy, sys\nfrom pathlib import Path\np = {str(addon_dir)!r}\nif p not in sys.path: sys.path.append(p)\ntry:\n    bpy.ops.preferences.addon_enable(module="nebras_blender_bridge")\n    bpy.ops.wm.save_userpref()\n    print("JARVIS_BRIDGE_ENABLED")\nexcept Exception as exc:\n    print("JARVIS_BRIDGE_ERROR:" + str(exc))\n    raise\n'''
+    setup_script = f'''import bpy, sys\nfrom pathlib import Path\np = {str(addon_dir)!r}\nif p not in sys.path: sys.path.append(p)\ntry:\n    bpy.ops.preferences.addon_enable(module="nebras_blender_bridge")\n    bpy.ops.wm.save_userpref()\n    print("NEBRAS_BRIDGE_ENABLED")\nexcept Exception as exc:\n    print("NEBRAS_BRIDGE_ERROR:" + str(exc))\n    raise\n'''
     with tempfile.NamedTemporaryFile("w", suffix=".py", encoding="utf-8", delete=False) as handle:
         handle.write(setup_script)
         setup_path = handle.name
@@ -97,7 +97,7 @@ def install_addon() -> dict[str, Any]:
         proc = subprocess.run([blender_exe, "--background", "--python", setup_path],
                               capture_output=True, text=True, timeout=90)
         output = proc.stdout + "\n" + proc.stderr
-        if proc.returncode != 0 or "JARVIS_BRIDGE_ENABLED" not in output:
+        if proc.returncode != 0 or "NEBRAS_BRIDGE_ENABLED" not in output:
             raise RuntimeError("Blender could not enable the bridge addon. " + output[-1200:])
     finally:
         Path(setup_path).unlink(missing_ok=True)
@@ -116,7 +116,7 @@ def launch_blender() -> dict[str, Any]:
 
 
 async def bridge_status() -> dict[str, Any]:
-    headers = {"X-JARVIS-Token": blender_token()}
+    headers = {"X-NEBRAS-Token": blender_token()}
     try:
         async with httpx.AsyncClient(timeout=2) as client:
             response = await client.get(f"http://{BLENDER_HOST}:{BLENDER_PORT}/health", headers=headers)
@@ -174,12 +174,12 @@ def validate_recipe(recipe: dict[str, Any], allow_clear: bool = False) -> dict[s
             safe_vector("scale", [1, 1, 1], 0.001, 1000)
             safe_vector("rotation_deg", [0, 0, 0], -36000, 36000)
         elif op["op"] == "create_text":
-            safe_text("name", "JARVIS Text")
-            safe_text("text", "J.A.R.V.I.S.", 200)
+            safe_text("name", "NEBRAS Text")
+            safe_text("text", "NEBRAS", 200)
             safe_vector("location", [0, 0, 0], -10000, 10000)
             safe_number("size", 1.0, 0.01, 100)
         elif op["op"] == "create_material":
-            safe_text("name", "JARVIS Material")
+            safe_text("name", "NEBRAS Material")
             color = op.get("color", [0.2, 0.7, 0.9, 1])
             if not isinstance(color, (list, tuple)) or len(color) != 4:
                 raise ValueError("Material color must contain RGBA values.")
@@ -213,14 +213,14 @@ def validate_recipe(recipe: dict[str, Any], allow_clear: bool = False) -> dict[s
             op["resolution_y"] = max(64, min(int(op.get("resolution_y", 1080)), 8192))
             op["samples"] = max(1, min(int(op.get("samples", 64)), 4096))
         if op["op"] == "save_project":
-            raw_name = str(op.get("filename", "JARVIS-Scene.blend")).replace("\\", "/")
+            raw_name = str(op.get("filename", "NEBRAS-Scene.blend")).replace("\\", "/")
             filename = Path(raw_name).name
             if not filename.lower().endswith(".blend"):
                 filename += ".blend"
             op["filepath"] = str((designs_dir() / filename).resolve())
             op["filename"] = filename
         if op["op"] == "export_fbx":
-            raw_name = str(op.get("filename", "JARVIS-Scene.fbx")).replace("\\", "/")
+            raw_name = str(op.get("filename", "NEBRAS-Scene.fbx")).replace("\\", "/")
             filename = Path(raw_name).name
             if not filename.lower().endswith(".fbx"):
                 filename += ".fbx"
@@ -241,9 +241,9 @@ def ensure_project_saved(recipe: dict[str, Any], user_prompt: str) -> dict[str, 
     if save_ops:
         operations.append(save_ops[-1])
     else:
-        summary = str(recipe.get("summary", "JARVIS Scene"))
+        summary = str(recipe.get("summary", "NEBRAS Scene"))
         slug = re.sub(r"[^A-Za-z0-9_-]+", "-", summary).strip("-_")[:48] or "Scene"
-        operations.append({"op": "save_project", "filename": f"JARVIS-{slug}.blend"})
+        operations.append({"op": "save_project", "filename": f"NEBRAS-{slug}.blend"})
     if len(operations) > 35:
         operations = operations[:34] + [operations[-1]]
     recipe = dict(recipe)
@@ -253,7 +253,7 @@ def ensure_project_saved(recipe: dict[str, Any], user_prompt: str) -> dict[str, 
 
 async def execute_recipe(recipe: dict[str, Any], allow_clear: bool = False) -> dict[str, Any]:
     safe_recipe = validate_recipe(recipe, allow_clear=allow_clear)
-    headers = {"X-JARVIS-Token": blender_token()}
+    headers = {"X-NEBRAS-Token": blender_token()}
     async with httpx.AsyncClient(timeout=130) as client:
         response = await client.post(f"http://{BLENDER_HOST}:{BLENDER_PORT}/execute",
                                      json=safe_recipe, headers=headers)
@@ -272,23 +272,23 @@ def simple_recipe_from_prompt(prompt: str) -> dict[str, Any] | None:
             {"op": "create_primitive", "type": "cube", "name": "Right Wall", "location": [4, 0, 1.5], "scale": [.15, 4, 1.5]},
             {"op": "add_camera", "location": [7, -9, 6], "rotation_deg": [62, 0, 38], "lens": 50},
             {"op": "add_light", "type": "AREA", "location": [0, 0, 6], "energy": 1200, "color": [0.55, 0.8, 1]},
-            {"op": "save_project", "filename": "JARVIS-Room-Blockout.blend"}
+            {"op": "save_project", "filename": "NEBRAS-Room-Blockout.blend"}
         ]}
     if any(word in p for word in ("sphere", "ball", "كرة", "كورة")):
         return {"summary": "Sphere with a simple material", "operations": [
-            {"op": "create_primitive", "type": "uv_sphere", "name": "JARVIS Sphere", "location": [0, 0, 1], "scale": [1, 1, 1]},
+            {"op": "create_primitive", "type": "uv_sphere", "name": "NEBRAS Sphere", "location": [0, 0, 1], "scale": [1, 1, 1]},
             {"op": "create_material", "name": "Hologram Cyan", "color": [0.01, 0.65, 0.85, 1], "metallic": 0.35, "roughness": 0.25, "emission": 0.4},
-            {"op": "assign_material", "object": "JARVIS Sphere", "material": "Hologram Cyan"},
+            {"op": "assign_material", "object": "NEBRAS Sphere", "material": "Hologram Cyan"},
             {"op": "add_camera", "location": [4, -6, 3.5], "rotation_deg": [68, 0, 34], "lens": 55},
             {"op": "add_light", "type": "AREA", "location": [2, -3, 5], "energy": 900, "color": [0.3, 0.8, 1]},
-            {"op": "save_project", "filename": "JARVIS-Sphere.blend"}
+            {"op": "save_project", "filename": "NEBRAS-Sphere.blend"}
         ]}
     if any(word in p for word in ("cube", "box", "مكعب")):
         return {"summary": "Basic cube scene", "operations": [
-            {"op": "create_primitive", "type": "cube", "name": "JARVIS Cube", "location": [0, 0, 1], "scale": [1, 1, 1]},
-            {"op": "add_modifier", "object": "JARVIS Cube", "type": "BEVEL", "width": 0.08, "segments": 3},
+            {"op": "create_primitive", "type": "cube", "name": "NEBRAS Cube", "location": [0, 0, 1], "scale": [1, 1, 1]},
+            {"op": "add_modifier", "object": "NEBRAS Cube", "type": "BEVEL", "width": 0.08, "segments": 3},
             {"op": "add_camera", "location": [4, -6, 3.5], "rotation_deg": [68, 0, 34], "lens": 55},
             {"op": "add_light", "type": "AREA", "location": [2, -3, 5], "energy": 900, "color": [0.8, 0.9, 1]},
-            {"op": "save_project", "filename": "JARVIS-Cube.blend"}
+            {"op": "save_project", "filename": "NEBRAS-Cube.blend"}
         ]}
     return None

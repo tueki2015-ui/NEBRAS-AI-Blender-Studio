@@ -53,7 +53,7 @@ def test_scene_count_is_limited():
 
 def test_scene_plan_is_saved_by_default():
     recipe = ensure_project_saved({"summary": "Cyber Room", "operations": [{"op": "create_primitive", "type": "cube"}]}, "make a cyber room")
-    assert recipe["operations"][-1] == {"op": "save_project", "filename": "JARVIS-Cyber-Room.blend"}
+    assert recipe["operations"][-1] == {"op": "save_project", "filename": "NEBRAS-Cyber-Room.blend"}
 
 
 def test_user_can_explicitly_decline_save():

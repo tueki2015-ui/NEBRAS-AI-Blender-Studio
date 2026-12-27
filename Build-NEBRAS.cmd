@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 cd /d "%~dp0"
 echo ==========================================
-echo   J.A.R.V.I.S. - Windows x64 Release Build
+echo   NEBRAS - Windows x64 Release Build
 echo ==========================================
 
 where py >nul 2>nul

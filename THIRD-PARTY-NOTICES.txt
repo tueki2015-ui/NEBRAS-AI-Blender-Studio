@@ -1,4 +1,4 @@
-J.A.R.V.I.S. 2.0 - Third-Party Notices
+NEBRAS 2.0 - Third-Party Notices
 
 The project references the following third-party software. Versions are pinned in package manifests and requirements files. Verify the exact license texts for the release artifacts and include any required notices when redistributing binaries.
 

@@ -1,4 +1,4 @@
-# J.A.R.V.I.S. 2.0 - Test Report
+# NEBRAS 2.0 - Test Report
 
 **Test date:** 2026-12-23  
 **Environment:** Linux authoring container, Python 3.13.5, Node 22.16.0; not a Windows 10/11 test host. Frontend manifest pins Vite 8.4.5 / React 19.3.1; these dependencies could not be installed in this run.

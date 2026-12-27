@@ -75,13 +75,13 @@ def _execute_operation(item):
     if op == "create_text":
         bpy.ops.object.text_add(location=_vector(item.get("location"), (0, 0, 0)))
         obj = bpy.context.object
-        obj.name = str(item.get("name") or "JARVIS Text")[:80]
-        obj.data.body = str(item.get("text", "J.A.R.V.I.S."))[:200]
+        obj.name = str(item.get("name") or "NEBRAS Text")[:80]
+        obj.data.body = str(item.get("text", "NEBRAS"))[:200]
         obj.data.size = max(0.01, min(float(item.get("size", 1.0)), 100.0))
         return {"op": op, "object": obj.name}
 
     if op == "create_material":
-        name = str(item.get("name") or "JARVIS Material")[:80]
+        name = str(item.get("name") or "NEBRAS Material")[:80]
         rgba = item.get("color", [0.2, 0.7, 0.9, 1.0])
         if not isinstance(rgba, (list, tuple)) or len(rgba) != 4:
             raise ValueError("Material color must be RGBA")
@@ -117,7 +117,7 @@ def _execute_operation(item):
         kind = item.get("type")
         if kind not in {"BEVEL", "SUBSURF", "SOLIDIFY", "ARRAY", "MIRROR"}:
             raise ValueError("Unsupported modifier: " + str(kind))
-        mod = obj.modifiers.new(name="JARVIS " + kind.title(), type=kind)
+        mod = obj.modifiers.new(name="NEBRAS " + kind.title(), type=kind)
         if kind == "BEVEL":
             mod.width = max(0.0, min(float(item.get("width", 0.05)), 10.0))
             mod.segments = max(1, min(int(item.get("segments", 3)), 12))
@@ -130,7 +130,7 @@ def _execute_operation(item):
     if op == "add_camera":
         bpy.ops.object.camera_add(location=_vector(item.get("location"), (7, -7, 5)))
         camera = bpy.context.object
-        camera.name = "JARVIS Camera"
+        camera.name = "NEBRAS Camera"
         camera.rotation_euler = tuple(__import__("math").radians(v) for v in _vector(item.get("rotation_deg"), (65, 0, 45)))
         camera.data.lens = max(10.0, min(float(item.get("lens", 50)), 300.0))
         bpy.context.scene.camera = camera
@@ -142,7 +142,7 @@ def _execute_operation(item):
             raise ValueError("Unsupported light type")
         bpy.ops.object.light_add(type=light_type, location=_vector(item.get("location"), (4, -4, 5)))
         light = bpy.context.object
-        light.name = "JARVIS " + light_type.title() + " Light"
+        light.name = "NEBRAS " + light_type.title() + " Light"
         light.data.energy = max(1.0, min(float(item.get("energy", 1000)), 100000.0))
         color = item.get("color", [1.0, 1.0, 1.0])
         if isinstance(color, (list, tuple)) and len(color) == 3:
@@ -215,7 +215,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _authorized(self):
         token = _token()
-        provided = self.headers.get("X-JARVIS-Token", "")
+        provided = self.headers.get("X-NEBRAS-Token", "")
         return bool(token) and provided == token
 
     def do_GET(self):
@@ -224,7 +224,7 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._authorized():
             return self._send(401, {"ok": False, "error": "Unauthorized"})
         return self._send(200, {"ok": True, "blender_version": bpy.app.version_string,
-                                "bridge": "JARVIS Blender Bridge", "port": PORT})
+                                "bridge": "NEBRAS Blender Bridge", "port": PORT})
 
     def do_POST(self):
         if self.path != "/execute":
@@ -255,7 +255,7 @@ def _start_server():
         return
     _SERVER = ThreadingHTTPServer((HOST, PORT), _Handler)
     _SERVER.daemon_threads = True
-    _SERVER_THREAD = threading.Thread(target=_SERVER.serve_forever, name="JARVIS-Blender-Bridge", daemon=True)
+    _SERVER_THREAD = threading.Thread(target=_SERVER.serve_forever, name="NEBRAS-Blender-Bridge", daemon=True)
     _SERVER_THREAD.start()
     if not bpy.app.timers.is_registered(_process_jobs):
         bpy.app.timers.register(_process_jobs, first_interval=0.15, persistent=True)
@@ -278,21 +278,21 @@ def _stop_server():
         pass
 
 
-class JARVIS_PT_bridge_panel(bpy.types.Panel):
-    bl_label = "J.A.R.V.I.S. Bridge"
-    bl_idname = "JARVIS_PT_bridge_panel"
+class NEBRAS_PT_bridge_panel(bpy.types.Panel):
+    bl_label = "NEBRAS Bridge"
+    bl_idname = "NEBRAS_PT_bridge_panel"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "JARVIS"
+    bl_category = "NEBRAS"
 
     def draw(self, context):
         layout = self.layout
         layout.label(text="Local bridge is enabled", icon="LINKED")
         layout.label(text="Host: 127.0.0.1 | Port: 8765")
-        layout.label(text="Use the JARVIS desktop app to send a scene plan.")
+        layout.label(text="Use the NEBRAS desktop app to send a scene plan.")
 
 
-_CLASSES = (JARVIS_PT_bridge_panel,)
+_CLASSES = (NEBRAS_PT_bridge_panel,)
 
 
 def register():

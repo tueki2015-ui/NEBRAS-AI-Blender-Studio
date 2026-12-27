@@ -1,4 +1,4 @@
-# J.A.R.V.I.S. Developer Guide
+# NEBRAS Developer Guide
 
 ## Architecture
 
@@ -25,14 +25,14 @@ The Electron renderer uses context isolation, a sandboxed renderer and no Node i
 
 ## Blender compatibility
 
-The supported minimum is Blender 5.3.0; the primary target environment is Blender 5.3.1. The JARVIS-managed installer uses the legacy add-on folder for silent setup, which Blender 5.3 continues to support. A modern Extension package is also provided under `resources/blender_extension/` for manual installation via Preferences > Get Extensions > Install from Disk. The Extension manifest declares `blender_version_min = "5.3.0"`.
+The supported minimum is Blender 5.3.0; the primary target environment is Blender 5.3.1. The NEBRAS-managed installer uses the legacy add-on folder for silent setup, which Blender 5.3 continues to support. A modern Extension package is also provided under `resources/blender_extension/` for manual installation via Preferences > Get Extensions > Install from Disk. The Extension manifest declares `blender_version_min = "5.3.0"`.
 
 ## Blender operation pipeline
 
 1. User submits a natural-language brief from Blender Studio.
 2. FastAPI asks the configured local Ollama model for a JSON recipe.
 3. Backend accepts only a finite allow-list of operation names and object types.
-4. Save/export file names are reduced to basenames and placed in `Documents/JARVIS/Designs`.
+4. Save/export file names are reduced to basenames and placed in `Documents/NEBRAS/Designs`.
 5. Backend sends the recipe to Blender over loopback with a random per-user token.
 6. The add-on's HTTP thread queues the job. A Blender timer executes `bpy` operations on Blender's main thread.
 7. The bridge returns a structured result, including save paths when requested.
@@ -61,13 +61,13 @@ The backend is intended to be launched only by the desktop app and binds to loop
 
 - `GET http://127.0.0.1:8765/health`
 - `POST http://127.0.0.1:8765/execute`
-- Authentication header: `X-JARVIS-Token`
-- Token source: `%LOCALAPPDATA%/JARVIS/config/blender.token` on Windows.
+- Authentication header: `X-NEBRAS-Token`
+- Token source: `%LOCALAPPDATA%/NEBRAS/config/blender.token` on Windows.
 - Requests are size-limited and the add-on queues all Blender API work onto its timer callback.
 
 ## Database
 
-SQLite lives under `%LOCALAPPDATA%/JARVIS/database/jarvis.sqlite3`. Memory and activity are kept separate from installation files so application upgrades do not overwrite personal data.
+SQLite lives under `%LOCALAPPDATA%/NEBRAS/database/nebras.sqlite3`. Memory and activity are kept separate from installation files so application upgrades do not overwrite personal data.
 
 ## Build details
 

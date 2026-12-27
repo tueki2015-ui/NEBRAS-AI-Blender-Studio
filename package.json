@@ -15,7 +15,7 @@
     "electron-builder": "26.18.1"
   },
   "build": {
-    "appId": "com.clicklytics.jarvis",
+    "appId": "com.clicklytics.nebras",
     "productName": "NEBRAS | نبراس",
     "asar": true,
     "directories": {

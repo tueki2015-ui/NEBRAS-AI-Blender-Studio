@@ -15,7 +15,7 @@ Do not label a public build production-ready until each applicable row is verifi
 | Ollama chat | Not tested here | local response log |
 | Ollama scene plan | Not tested here | recipe captured and reviewed |
 | PyInstaller one-file runtime | Not run here | packaged backend starts on clean host |
-| NSIS installer | Not run here | `JARVIS-Setup.exe` created on Windows |
+| NSIS installer | Not run here | `NEBRAS-Setup.exe` created on Windows |
 | Install/uninstall | Not tested here | Windows Apps list + uninstaller result |
 | Upgrade preserves memories | Not tested here | before/after SQLite hash or row count |
 | No Python/Node required for end user | Not tested here | clean VM test |

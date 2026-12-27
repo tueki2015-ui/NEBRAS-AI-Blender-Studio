@@ -40,7 +40,7 @@ class BlenderDesignRequest(BaseModel):
 @app.on_event("startup")
 async def startup() -> None:
     db.init_db()
-    db.log_event("JARVIS self-learning Arabic backend initialized")
+    db.log_event("NEBRAS self-learning Arabic backend initialized")
 
 
 @app.get("/api/health")

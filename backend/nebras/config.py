@@ -31,7 +31,11 @@ def config_dir() -> Path:
 def database_path() -> Path:
     path = user_data_dir() / "database"
     path.mkdir(parents=True, exist_ok=True)
-    return path / "jarvis.sqlite3"
+    db = path / "nebras.sqlite3"
+    legacy = path / "jarvis.sqlite3"
+    if legacy.exists() and not db.exists():
+        legacy.rename(db)
+    return db
 
 
 def designs_dir() -> Path:

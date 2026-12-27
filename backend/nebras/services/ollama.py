@@ -5,7 +5,7 @@ from typing import Any
 import httpx
 from ..config import OLLAMA_MODEL, OLLAMA_URL
 
-BLENDER_SYSTEM_PROMPT = r"""You are the expert Blender 3D scene planner for J.A.R.V.I.S.
+BLENDER_SYSTEM_PROMPT = r"""You are the expert Blender 3D scene planner for NEBRAS
 The user may write prompts in Arabic or English. Understand their intent accurately and convert it into one safe, detailed JSON scene plan.
 Write the "summary" field in Arabic if the user prompt is in Arabic, otherwise in English.
 Never output Python, scripts, shell commands, markdown, or explanations.
@@ -47,7 +47,7 @@ async def ollama_health() -> dict[str, Any]:
 
 async def chat(message: str, learned_context: str = "") -> str:
     system_prompt = (
-        "You are J.A.R.V.I.S., an intelligent, concise desktop AI assistant. "
+        "You are NEBRAS, an intelligent, concise desktop AI assistant. "
         "Reply in the same language the user uses (Arabic if the user writes in Arabic). "
         "Never claim a computer action happened unless a tool confirms it."
     )
