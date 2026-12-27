@@ -51,7 +51,7 @@ jobs:
         run: npm --prefix frontend run build
 
       - name: Build installer
-        run: npx electron-builder --win nsis --x64
+        run: npx electron-builder --win nsis --x64 --publish never
 
       - name: Generate SHA-256
         shell: pwsh
