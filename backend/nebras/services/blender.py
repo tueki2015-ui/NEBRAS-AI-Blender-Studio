@@ -14,7 +14,7 @@ from ..config import BLENDER_HOST, BLENDER_PORT, blender_token, designs_dir
 ALLOWED_OPS = {
     "clear_scene", "create_primitive", "create_text", "create_material",
     "assign_material", "add_modifier", "add_camera", "add_light",
-    "set_render", "save_project", "export_fbx",
+    "set_render", "save_project", "export_fbx", "import_mesh",
 }
 PRIMITIVES = {"cube", "uv_sphere", "ico_sphere", "cylinder", "plane", "torus", "cone"}
 MODIFIERS = {"BEVEL", "SUBSURF", "SOLIDIFY", "ARRAY", "MIRROR"}
@@ -219,6 +219,12 @@ def validate_recipe(recipe: dict[str, Any], allow_clear: bool = False) -> dict[s
                 filename += ".blend"
             op["filepath"] = str((designs_dir() / filename).resolve())
             op["filename"] = filename
+        if op["op"] == "import_mesh":
+            raw_path = str(op.get("filepath", ""))
+            p = Path(raw_path).resolve()
+            if designs_dir().resolve() not in p.parents or not p.is_file():
+                raise ValueError("Mesh file must exist inside NEBRAS Designs folder.")
+            op["filepath"] = str(p)
         if op["op"] == "export_fbx":
             raw_name = str(op.get("filename", "NEBRAS-Scene.fbx")).replace("\\", "/")
             filename = Path(raw_name).name

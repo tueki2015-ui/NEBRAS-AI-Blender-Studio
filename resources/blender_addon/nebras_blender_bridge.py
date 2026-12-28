@@ -176,6 +176,24 @@ def _execute_operation(item):
         bpy.ops.wm.save_as_mainfile(filepath=path)
         return {"op": op, "filepath": path}
 
+    if op == "import_mesh":
+        path = os.path.abspath(str(item.get("filepath", "")))
+        if not os.path.isfile(path):
+            raise ValueError("Mesh file not found: " + path)
+        ext = os.path.splitext(path)[1].lower()
+        if ext == ".obj":
+            bpy.ops.wm.obj_import(filepath=path)
+        elif ext in {".glb", ".gltf"}:
+            bpy.ops.import_scene.gltf(filepath=path)
+        else:
+            raise ValueError("Unsupported mesh format: " + ext)
+        imported = list(bpy.context.selected_objects)
+        for obj in imported:
+            if obj.type == "MESH":
+                bpy.context.view_layer.objects.active = obj
+                bpy.ops.object.shade_smooth()
+        return {"op": op, "filepath": path, "objects": [o.name for o in imported]}
+
     if op == "export_fbx":
         path = os.path.abspath(str(item.get("filepath", "")))
         if not path.lower().endswith(".fbx"):

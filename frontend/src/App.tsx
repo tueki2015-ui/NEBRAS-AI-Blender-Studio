@@ -112,6 +112,26 @@ export default function App() {
     finally { setDesignBusy(false); }
   };
 
+  const generateMeshFromImage = (file: File | undefined) => {
+    if (!file) return;
+    setDesignBusy(true); setError('');
+    setChatReply('جاري تحويل الصورة إلى مجسم ثلاثي الأبعاد ناعم عبر TripoSR وإرساله إلى بلندر…');
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await api<{ mesh_path: string }>('/api/blender/generate-mesh', {
+          method: 'POST',
+          body: JSON.stringify({ name: file.name.slice(0, 120), image_base64: String(reader.result).split(',')[1] }),
+        });
+        setChatReply(`تم توليد واستيراد المجسم الناعم بنجاح: ${res.mesh_path}`);
+        setToast('تم إدراج المجسم الناعم في بلندر!');
+        await refreshCore();
+      } catch (e) { setError((e as Error).message); }
+      finally { setDesignBusy(false); }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const addImage = (file: File | undefined) => {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) { setError('الصورة أكبر من 10MB.'); return; }
@@ -158,7 +178,7 @@ export default function App() {
           <button className={page === 'memory' ? 'active' : ''} onClick={() => setPage('memory')}><Database size={15}/> {t.memory}</button>
           <button className={page === 'activity' ? 'active' : ''} onClick={() => setPage('activity')}><Activity size={15}/> {t.activity}</button>
         </nav>
-        <div className="top-actions"><button className="outline-btn" onClick={toggleLang}>{isAr?"English":"عربي"}</button><div className="top-status"><span className={`status-dot ${aiOnline ? 'on' : 'off'}`}></span>{aiOnline ? t.aiOn : t.aiOff}<button className="icon-btn" title="Refresh status" onClick={() => void refreshCore()}><RefreshCw size={16}/></button></div><div className="window-controls"><button title="Minimize" onClick={() => void window.nebrasDesktop?.minimize()}>−</button><button title="Maximize" onClick={() => void window.nebrasDesktop?.toggleMaximize()}>□</button><button title="Close" onClick={() => void window.nebrasDesktop?.close()}>×</button></div></div>
+        <div className="top-actions"><button className="outline-btn" onClick={toggleLang}>{isAr?"English":"عربي"}</button><div className="top-status"><span className={`status-dot ${aiOnline ? 'on' : 'off'}`}></span>{aiOnline ? t.aiOn : t.aiOff}<button className="icon-btn" title="Refresh status" onClick={() => void refreshCore()}><RefreshCw size={16}/></button><label className="outline-btn" style={{cursor:"pointer"}}><Box size={15}/> مجسم ناعم من صورة<input type="file" accept="image/png,image/jpeg,image/webp" hidden disabled={designBusy || !blender?.ready} onChange={(e) => { generateMeshFromImage(e.target.files?.[0]); e.target.value = ""; }}/></label></div><div className="window-controls"><button title="Minimize" onClick={() => void window.nebrasDesktop?.minimize()}>−</button><button title="Maximize" onClick={() => void window.nebrasDesktop?.toggleMaximize()}>□</button><button title="Close" onClick={() => void window.nebrasDesktop?.close()}>×</button></div></div>
       </header>
 
       <main className="workspace">

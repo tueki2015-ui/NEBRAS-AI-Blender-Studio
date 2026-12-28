@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from . import db
 from .config import APP_NAME, OLLAMA_MODEL
-from .services import blender, ollama, system
+from .services import blender, mesh_gen, ollama, system
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 app = FastAPI(title=f"{APP_NAME} Local API", version="2.1.0-AR-AI")
@@ -151,6 +151,27 @@ async def blender_launch() -> dict[str, Any]:
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+
+@app.post("/api/blender/generate-mesh")
+async def blender_generate_mesh(request: ImageRequest) -> dict[str, Any]:
+    bridge = await blender.bridge_status()
+    if not bridge.get("connected"):
+        raise HTTPException(status_code=409, detail="Blender bridge is not connected.")
+    try:
+        mesh_path = await asyncio.to_thread(mesh_gen.generate_mesh_from_image, request.image_base64)
+        recipe = {
+            "summary": f"Generated 3D mesh from {request.name}",
+            "operations": [
+                {"op": "import_mesh", "filepath": str(mesh_path)},
+                {"op": "save_project", "filename": f"NEBRAS-Mesh-{mesh_path.parent.parent.name}.blend"},
+            ],
+        }
+        result = await blender.execute_recipe(recipe, allow_clear=False)
+        db.log_event(f"3D Mesh generated and imported: {mesh_path.name}")
+        return {"ok": True, "mesh_path": str(mesh_path), "result": result}
+    except Exception as exc:
+        db.log_event("3D Mesh generation failed: " + str(exc)[:160], "error")
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 @app.post("/api/blender/design")
 async def blender_design(request: BlenderDesignRequest) -> dict[str, Any]:
