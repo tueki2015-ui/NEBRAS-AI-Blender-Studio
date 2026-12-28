@@ -50,6 +50,25 @@ jobs:
       - name: Build frontend
         run: npm --prefix frontend run build
 
+      - name: Windows smoke test
+        shell: pwsh
+        run: |
+          $fake = Join-Path $env:RUNNER_TEMP "pf"
+          New-Item -ItemType File -Force (Join-Path $fake "Blender Foundation/Blender 5.3/blender.exe") | Out-Null
+          $env:PYTHONPATH = "backend"
+          python -c "import os,sys; os.environ['PROGRAMFILES']=sys.argv[1]; from nebras.services.blender import discover_blender as d; r=d(); print('Blender found:',r); assert r and r.startswith(sys.argv[1])" $fake
+          if ($LASTEXITCODE -ne 0) { throw "Blender discovery failed" }
+          $p = Start-Process (Resolve-Path "backend/dist/nebras-backend.exe") -PassThru
+          $ok = $false
+          foreach ($i in 1..30) {
+            Start-Sleep 1
+            try { $ok = (Invoke-RestMethod "http://127.0.0.1:8766/api/health").ok } catch {}
+            if ($ok) { break }
+          }
+          Stop-Process -Name nebras-backend -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "Engine did not start" }
+          "Engine started on Windows"
+
       - name: Build installer
         run: npx electron-builder --win nsis --x64 --publish never
 

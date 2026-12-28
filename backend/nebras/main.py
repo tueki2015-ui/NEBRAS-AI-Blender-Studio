@@ -80,6 +80,31 @@ async def send_chat(request: MessageRequest) -> dict[str, str]:
         raise HTTPException(status_code=503, detail=f"Ollama is unavailable: {exc}") from exc
 
 
+@app.get("/api/memory")
+def get_memory(q: str = "") -> dict[str, Any]:
+    return {"items": db.list_memories(q)}
+
+
+@app.post("/api/memory")
+def create_memory(request: MemoryRequest) -> dict[str, Any]:
+    item = db.add_memory(request.content, request.category)
+    db.log_event("Memory saved")
+    return item
+
+
+@app.delete("/api/memory/{memory_id}")
+def remove_memory(memory_id: int) -> dict[str, bool]:
+    if not db.delete_memory(memory_id):
+        raise HTTPException(status_code=404, detail="Memory not found")
+    db.log_event("Memory deleted")
+    return {"deleted": True}
+
+
+@app.get("/api/activity")
+def get_activity() -> dict[str, Any]:
+    return {"items": db.list_activity()}
+
+
 @app.get("/api/blender/status")
 async def blender_status() -> dict[str, Any]:
     bridge = await blender.bridge_status()

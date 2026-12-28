@@ -52,8 +52,8 @@ def discover_blender() -> str | None:
     if found:
         return found
     if os.name == "nt":
-        roots = [Path(os.getenv("PROGRAMFILES", "C:/Program Files")) / "Blender Foundation" / "Blender"]
-        roots.append(Path(os.getenv("LOCALAPPDATA", "C:/Users/Default/AppData/Local")) / "Programs" / "Blender Foundation" / "Blender")
+        roots = [Path(os.getenv("PROGRAMFILES", "C:/Program Files")) / "Blender Foundation"]
+        roots.append(Path(os.getenv("LOCALAPPDATA", "C:/Users/Default/AppData/Local")) / "Programs" / "Blender Foundation")
         for root in roots:
             if root.exists():
                 matches = sorted(root.glob("Blender */blender.exe"), reverse=True)
