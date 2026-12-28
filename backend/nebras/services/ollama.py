@@ -3,7 +3,7 @@ import json
 import re
 from typing import Any
 import httpx
-from ..config import OLLAMA_MODEL, OLLAMA_URL
+from ..config import OLLAMA_MODEL, OLLAMA_URL, VISION_MODEL
 
 BLENDER_SYSTEM_PROMPT = r"""You are the expert Blender 3D scene planner for NEBRAS
 The user may write prompts in Arabic or English. Understand their intent accurately and convert it into one safe, detailed JSON scene plan.
@@ -43,6 +43,25 @@ async def ollama_health() -> dict[str, Any]:
                 "models": [m.get("name") for m in models]}
     except Exception as exc:
         return {"connected": False, "model": OLLAMA_MODEL, "model_available": False, "error": str(exc)}
+
+
+async def describe_image(image_base64: str) -> str:
+    payload = {
+        "model": VISION_MODEL,
+        "stream": False,
+        "messages": [{
+            "role": "user",
+            "content": "صف هذه الصورة بالعربي باختصار كمرجع لتصميم ثلاثي الأبعاد: الأشكال، الألوان، الخامات، الإضاءة، الترتيب.",
+            "images": [image_base64],
+        }],
+    }
+    async with httpx.AsyncClient(timeout=300) as client:
+        response = await client.post(f"{OLLAMA_URL}/api/chat", json=payload)
+        if response.status_code == 404:
+            raise RuntimeError(f"Vision model missing. Run: ollama pull {VISION_MODEL}")
+        response.raise_for_status()
+        content = response.json().get("message", {}).get("content", "")
+        return re.sub(r"<think>.*?</think>\s*", "", content, flags=re.DOTALL).strip()
 
 
 async def chat(message: str, learned_context: str = "") -> str:

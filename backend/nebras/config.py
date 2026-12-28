@@ -6,6 +6,7 @@ from pathlib import Path
 APP_NAME = "NEBRAS"
 OLLAMA_URL = os.getenv("NEBRAS_OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.getenv("NEBRAS_OLLAMA_MODEL", "qwen3:8b")
+VISION_MODEL = os.getenv("NEBRAS_VISION_MODEL", "qwen3-vl:4b")
 BLENDER_HOST = "127.0.0.1"
 BLENDER_PORT = int(os.getenv("NEBRAS_BLENDER_PORT", "8765"))
 API_HOST = "127.0.0.1"

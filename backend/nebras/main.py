@@ -33,6 +33,11 @@ class MemoryRequest(BaseModel):
     category: str = Field(default="note", max_length=40)
 
 
+class ImageRequest(BaseModel):
+    name: str = Field(default="image", max_length=120)
+    image_base64: str = Field(min_length=1, max_length=14_000_000)
+
+
 class BlenderDesignRequest(BaseModel):
     prompt: str = Field(min_length=2, max_length=4000)
 
@@ -100,6 +105,20 @@ def remove_memory(memory_id: int) -> dict[str, bool]:
     return {"deleted": True}
 
 
+@app.post("/api/memory/image")
+async def create_image_memory(request: ImageRequest) -> dict[str, Any]:
+    try:
+        description = await ollama.describe_image(request.image_base64)
+        if not description:
+            raise RuntimeError("The model returned an empty description")
+    except Exception as exc:
+        db.log_event("Image reading failed: " + str(exc)[:160], "error")
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    item = db.add_memory(f"{request.name}: {description}"[:8000], "image_reference")
+    db.log_event("Image reference saved")
+    return item
+
+
 @app.get("/api/activity")
 def get_activity() -> dict[str, Any]:
     return {"items": db.list_activity()}
@@ -151,6 +170,8 @@ async def blender_design(request: BlenderDesignRequest) -> dict[str, Any]:
     # استرجاع الدروس المستفادة من الأخطاء السابقة في قاعدة البيانات
     all_memories = db.list_memories()
     learned_lessons = [m["content"] for m in all_memories if m.get("category") == "learned_lesson"]
+    references = [m["content"][:600] for m in all_memories if m.get("category") == "image_reference"]
+    learned_lessons = [f"Style reference from the user's image: {r}" for r in references[:3]] + learned_lessons
 
     max_attempts = 3
     last_recipe: dict[str, Any] | None = None

@@ -112,6 +112,20 @@ export default function App() {
     finally { setDesignBusy(false); }
   };
 
+  const addImage = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { setError('الصورة أكبر من 10MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        setToast('جاري قراءة الصورة…');
+        await api('/api/memory/image', { method: 'POST', body: JSON.stringify({ name: file.name.slice(0, 120), image_base64: String(reader.result).split(',')[1] }) });
+        setToast('تم حفظ وصف الصورة.'); await refreshMemory();
+      } catch (e) { setError((e as Error).message); }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const saveNote = async () => {
     if (!note.trim()) return;
     try {
@@ -184,7 +198,7 @@ export default function App() {
           ) : page === 'memory' ? (
             <section className="panel main-panel memory-page">
               <div className="page-heading"><div><div className="eyebrow">LOCAL STORAGE / PERSONAL CONTEXT</div><h1>PERSONAL <span>MEMORY</span></h1><p>Notes are stored on this computer in a local SQLite database.</p></div><Database size={28} className="heading-symbol"/></div>
-              <div className="note-box"><textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note, preference or project detail…"/><div className="note-actions"><span>STORE LOCALLY</span><button className="primary-btn" onClick={() => void saveNote()} disabled={!note.trim()}><Plus size={15}/> {t.saveMem}</button></div></div>
+              <div className="note-box"><textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note, preference or project detail…"/><div className="note-actions"><label className="outline-btn"><Plus size={15}/> إضافة صورة<input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { addImage(e.target.files?.[0]); e.target.value = ''; }}/></label><button className="primary-btn" onClick={() => void saveNote()} disabled={!note.trim()}><Plus size={15}/> {t.saveMem}</button></div></div>
               <div className="search-line"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search memories…"/><button className="icon-btn" onClick={() => void refreshMemory()}><RefreshCw size={15}/></button></div>
               <div className="memory-list">{memories.length ? memories.map((item) => <article className="memory-item" key={item.id}><div><p>{item.content}</p><small>{item.category.toUpperCase()} / {timeLabel(item.created_at)}</small></div><button className="icon-btn danger" title="Delete memory" onClick={() => void deleteMemory(item.id)}><Trash2 size={15}/></button></article>) : <div className="empty-state">No memories saved yet.</div>}</div>
             </section>
